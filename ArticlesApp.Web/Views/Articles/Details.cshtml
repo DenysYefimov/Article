@@ -1,0 +1,35 @@
+@model ArticleDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Back to Articles</a>
+</div>
+
+<article>
+    <h1 class="fw-bold mb-2">@Model.Title</h1>
+
+    <div class="d-flex align-items-center gap-2 text-muted mb-4">
+        <span>@Model.CreatedAt.ToString(AppConstants.DateTimeFormat)</span>
+        @if (!string.IsNullOrEmpty(Model.Tag))
+        {
+            <span>&#183;</span>
+            <a asp-action="Index" asp-route-tag="@Model.Tag" class="badge bg-secondary bg-opacity-75 text-decoration-none">@Model.Tag</a>
+        }
+        @if (Model.IsPublished)
+        {
+            <span class="badge bg-success bg-opacity-75">Published</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">Draft</span>
+        }
+    </div>
+
+    <hr />
+
+    <div class="article-content">
+        @Model.Text
+    </div>
+</article>

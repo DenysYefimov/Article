@@ -1,0 +1,28 @@
+@model ProductDto
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Back to Products</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <img src="@Model.Image" alt="@Model.Title" class="product-detail-img" />
+    </div>
+    <div class="col-md-7">
+        <h1 class="fw-bold">@Model.Title</h1>
+        <span class="badge bg-light text-muted border mb-3" style="width: fit-content;">@Model.Category</span>
+
+        <h2 class="text-primary mb-3">$@Model.Price.ToString(AppConstants.PriceFormat)</h2>
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <span class="rating fs-5">&#9733; @Model.Rating.Rate</span>
+            <span class="text-muted">(@Model.Rating.Count reviews)</span>
+        </div>
+
+        <h5 class="fw-semibold">Description</h5>
+        <p class="text-muted lh-lg">@Model.Description</p>
+    </div>
+</div>

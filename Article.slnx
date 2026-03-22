@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ArticlesApp.Api/ArticlesApp.Api.csproj" />
+  <Project Path="ArticlesApp.Web/ArticlesApp.Web.csproj" />
+  <Project Path="ArticlesApp.Core/ArticlesApp.Core.csproj" />
+  <Project Path="ArticlesApp.Infrastructure/ArticlesApp.Infrastructure.csproj" />
+</Solution>

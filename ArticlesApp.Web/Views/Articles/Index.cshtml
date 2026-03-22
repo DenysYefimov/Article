@@ -1,0 +1,110 @@
+@model PagedResult<ArticleDto>
+@{
+    ViewData["Title"] = ApiConstants.ArticlesPageTitle;
+    var currentTag = ViewBag.CurrentTag as string;
+    var currentSearch = ViewBag.CurrentSearch as string;
+    var currentPage = (int)ViewBag.CurrentPage;
+    var currentSortBy = ViewBag.CurrentSortBy as string;
+    var isSortByAsc = (bool)ViewBag.IsSortByAsc;
+}
+
+@{
+    string SortIndicator(string field)
+    {
+        if (!string.Equals(currentSortBy, field, StringComparison.OrdinalIgnoreCase))
+            return "";
+        return isSortByAsc ? " \u25B2" : " \u25BC";
+    }
+
+    bool NextAsc(string field)
+    {
+        if (!string.Equals(currentSortBy, field, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return !isSortByAsc;
+    }
+}
+
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1>Articles</h1>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md">
+            <label class="form-label small text-muted mb-1">Search</label>
+            <input type="text" name="search" value="@currentSearch" class="form-control" placeholder="Search by title..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Tag</label>
+            <input type="text" name="tag" value="@currentTag" class="form-control" placeholder="Filter by tag..." />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            @if (!string.IsNullOrEmpty(currentTag) || !string.IsNullOrEmpty(currentSearch))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            }
+        </div>
+    </form>
+    <div class="mt-2 d-flex align-items-center gap-2">
+        <span class="text-muted small">Sort by:</span>
+        <a asp-action="Index" asp-route-tag="@currentTag" asp-route-search="@currentSearch"
+           asp-route-sortBy="title" asp-route-isSortByAsc="@NextAsc("title")"
+           class="btn sort-btn @(string.Equals(currentSortBy, "title", StringComparison.OrdinalIgnoreCase) ? "btn-primary" : "btn-outline-secondary") btn-sm">
+            Title@(SortIndicator("title"))
+        </a>
+        <a asp-action="Index" asp-route-tag="@currentTag" asp-route-search="@currentSearch"
+           asp-route-sortBy="createdat" asp-route-isSortByAsc="@NextAsc("createdat")"
+           class="btn sort-btn @(string.Equals(currentSortBy, "createdat", StringComparison.OrdinalIgnoreCase) ? "btn-primary" : "btn-outline-secondary") btn-sm">
+            Date@(SortIndicator("createdat"))
+        </a>
+    </div>
+</div>
+
+@if (Model == null || Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No articles found.</div>
+}
+else
+{
+    @foreach (var article in Model.Items)
+    {
+        <a asp-action="Details" asp-route-id="@article.Id" class="article-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <h5 class="article-title">@article.Title</h5>
+                <small class="text-muted text-nowrap ms-3">@article.CreatedAt.ToString(AppConstants.DateTimeFormat)</small>
+            </div>
+            <p class="article-excerpt">@article.Text</p>
+            <div class="article-meta">
+                @if (!string.IsNullOrEmpty(article.Tag))
+                {
+                    <span class="badge bg-secondary bg-opacity-75">@article.Tag</span>
+                }
+                @if (article.IsPublished)
+                {
+                    <span class="badge bg-success bg-opacity-75">Published</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">Draft</span>
+                }
+            </div>
+        </a>
+    }
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i"
+                           asp-route-tag="@currentTag" asp-route-search="@currentSearch"
+                           asp-route-sortBy="@currentSortBy" asp-route-isSortByAsc="@isSortByAsc">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+}
